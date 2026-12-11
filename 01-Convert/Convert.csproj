@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- convert: Word, Excel and PowerPoint documents to PDF or images from the command line. Without arguments it converts the
+       sample documents of Data/documents. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>convert</AssemblyName>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Backgrounds and stamps: letterheads from a PDF or a Word document under the pages, a COPY stamp or a DRAFT watermark over them. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

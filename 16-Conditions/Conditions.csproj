@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Conditions: IF, SKIPIF, = formulas, FILLIN, ASK, SET, REF, MERGESEQ; {{#if}} / {{else}} / {{#unless}} markers; empty paragraphs. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

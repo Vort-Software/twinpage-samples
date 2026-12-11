@@ -1,0 +1,28 @@
+<Project>
+
+  <!-- Settings shared by every sample project.
+
+       Target framework: .NET 10 (LTS). For .NET 8 change SampleTargetFramework below to net8.0, or build with
+         dotnet build -p:SampleTargetFramework=net8.0
+       The Twinpage package ships for net8.0, net10.0 and netstandard2.0.
+
+       Package version: "*-*" takes the newest Twinpage from nuget.org (or packages/, see nuget.config), previews included. To
+       build against one version: dotnet build -p:TwinpageVersion=0.9.0-preview.1. Pin an exact version in your own project. -->
+
+  <PropertyGroup>
+    <SampleTargetFramework Condition="'$(SampleTargetFramework)' == ''">net10.0</SampleTargetFramework>
+    <TargetFramework>$(SampleTargetFramework)</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TwinpageVersion Condition="'$(TwinpageVersion)' == ''">*-*</TwinpageVersion>
+    <!-- let a net8.0 build run on a newer runtime when 8.0 is not installed -->
+    <RollForward>Major</RollForward>
+    <NoWarn>$(NoWarn);NU1603</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Twinpage" Version="$(TwinpageVersion)" />
+  </ItemGroup>
+
+</Project>

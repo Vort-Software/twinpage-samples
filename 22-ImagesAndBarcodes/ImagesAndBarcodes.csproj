@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pictures and barcodes in a merge: MergeImage, picture controls, MERGEBARCODE / DISPLAYBARCODE fields, MergeBarcode values. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

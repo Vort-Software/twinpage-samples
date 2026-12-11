@@ -1,0 +1,49 @@
+[
+  {
+    "Tag": "Smi20",
+    "SourceType": "Book",
+    "Author": "Smith, John",
+    "Title": "Document Engineering",
+    "Year": "2020",
+    "City": "London",
+    "Publisher": "Acme Press"
+  },
+  {
+    "Tag": "Doe21",
+    "SourceType": "JournalArticle",
+    "Author": "Doe, Jane; Roe, Rick",
+    "Title": "Merging at Scale",
+    "JournalName": "Journal of Documents",
+    "Year": "2021",
+    "Pages": "10-25",
+    "Volume": "7",
+    "Issue": "2"
+  },
+  {
+    "Tag": "Bro19",
+    "SourceType": "Book",
+    "Author": [
+      "Brown, Anna",
+      "Green, Bert",
+      "White, Carl"
+    ],
+    "Title": "Templates in Practice",
+    "Year": "2019",
+    "City": "Berlin",
+    "Publisher": "Docs Ltd"
+  },
+  {
+    "Tag": "Twi26",
+    "SourceType": "InternetSite",
+    "Author": "Twinpage",
+    "Title": "Mail merge guide",
+    "InternetSiteTitle": "Twinpage Docs",
+    "Year": "2026",
+    "Month": "December",
+    "Day": "1",
+    "URL": "https://twinpage.io/mail-merge",
+    "YearAccessed": "2026",
+    "MonthAccessed": "December",
+    "DayAccessed": "11"
+  }
+]

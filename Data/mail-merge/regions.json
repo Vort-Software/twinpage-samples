@@ -1,0 +1,66 @@
+{
+  "Number": "2026-041",
+  "Client": "Brightwater Hotels plc",
+  "Total": 1350,
+  "Items": [
+    {
+      "Service": "Layout design",
+      "Qty": 1,
+      "Amount": 840
+    },
+    {
+      "Service": "Page production",
+      "Qty": 12,
+      "Amount": 360
+    },
+    {
+      "Service": "Support, month",
+      "Qty": 3,
+      "Amount": 150
+    }
+  ],
+  "Payments": [
+    {
+      "Date": "2026-04-15",
+      "Sum": 500
+    },
+    {
+      "Date": "2026-05-15",
+      "Sum": 850
+    }
+  ],
+  "People": [
+    {
+      "Name": "Anna Novak",
+      "Role": "account manager"
+    },
+    {
+      "Name": "Ilya Kim",
+      "Role": "designer"
+    }
+  ],
+  "Lines": [
+    {
+      "Item": "A4 paper",
+      "Qty": 10
+    },
+    {
+      "Item": "Toner",
+      "Qty": 2
+    }
+  ],
+  "Stages": [
+    {
+      "Stage": "Sketch",
+      "Due": "20 Apr 2026"
+    },
+    {
+      "Stage": "Layout",
+      "Due": "5 May 2026"
+    },
+    {
+      "Stage": "Delivery",
+      "Due": "20 May 2026"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Mail merge data sources: .NET objects, dictionaries, DataTable / DataRow / IDataReader, JSON, XML, CSV and a Word data document; merge options and warnings. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

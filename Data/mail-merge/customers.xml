@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Customer>
+  <CustomerId>C-1001</CustomerId>
+  <ContactName>Laura Kent</ContactName>
+  <Balance>1840.50</Balance>
+  <InvoiceNo>INV-27001</InvoiceNo>
+  <InvoiceDate>2026-11-02</InvoiceDate>
+  <City>Elmford</City>
+</Customer>

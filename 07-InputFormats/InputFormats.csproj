@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Input formats: DOCX, DOTX, RTF, Word 2003 XML, Flat OPC, DOC; detection and an explicit InputFormat. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

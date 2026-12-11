@@ -1,0 +1,4 @@
+CustomerId;ContactName;Balance;InvoiceNo;InvoiceDate;City
+C-1001;Laura Kent;1840.50;INV-27001;2026-11-02;Elmford
+C-1002;Tom Baker;320.00;INV-27014;2026-11-09;Riverton
+C-1003;Mei Chen;4100.00;INV-27022;2026-11-15;Lakeside

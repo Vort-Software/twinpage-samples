@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Mail merge in bulk: one PDF per record in parallel, all records in one PDF, PDF/A-3 with the record attached, DOCX output. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,26 @@
+[
+  {
+    "CustomerId": "C-1001",
+    "ContactName": "Laura Kent",
+    "Balance": 1840.5,
+    "InvoiceNo": "INV-27001",
+    "InvoiceDate": "2026-11-02",
+    "City": "Elmford"
+  },
+  {
+    "CustomerId": "C-1002",
+    "ContactName": "Tom Baker",
+    "Balance": 320.0,
+    "InvoiceNo": "INV-27014",
+    "InvoiceDate": "2026-11-09",
+    "City": "Riverton"
+  },
+  {
+    "CustomerId": "C-1003",
+    "ContactName": "Mei Chen",
+    "Balance": 4100.0,
+    "InvoiceNo": "INV-27022",
+    "InvoiceDate": "2026-11-15",
+    "City": "Lakeside"
+  }
+]

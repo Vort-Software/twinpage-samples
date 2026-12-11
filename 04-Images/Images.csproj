@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pages as images: PNG, JPEG, BMP, GIF, multi-page TIFF, SVG and EMF; resolution and page ranges. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- ASP.NET Core minimal API: POST /convert (Word, Excel, PowerPoint -> PDF, PDF/A or PNG), POST /merge (a mail merge template
+       filled with JSON -> PDF), POST /letter (merged on the letterhead). dotnet run, then see README.md for curl calls. -->
+
+</Project>

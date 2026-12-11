@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Merged letters on a letterhead: a PDF or a Word letterhead under the pages, first page and continuation pages, a COPY stamp over them. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

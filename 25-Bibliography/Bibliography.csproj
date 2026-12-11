@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Citations and a bibliography rebuilt from sources in the data, in APA, Chicago, IEEE, MLA and ISO 690 styles. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>
