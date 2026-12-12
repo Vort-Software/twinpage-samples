@@ -5,7 +5,10 @@ using Twinpage;
 // replaced (in the formatting of its first character), an empty bookmark gets the value at its place. Word's own hidden
 // bookmarks such as _GoBack are left alone.
 //   bookmarks.docx         a certificate: text bookmarks, an empty bookmark (Score), a bookmark in a table cell
-//   bookmarks-cells.docx   bookmarks that span table cells, and one from a cell to the paragraph after the table
+//   bookmarks-cells.docx   bookmarks that span table cells, and one from a cell to the paragraph after the table: as in Word,
+//                          a bookmark across cells covers whole rows, and the value takes the formatting of the first character
+//                          of the first cell of the row where the bookmark starts ("Remark", bold) - the value is bold even in
+//                          the paragraph after the table
 Sample.Start(args, "Twinpage: bookmarks");
 var culture = CultureInfo.GetCultureInfo("en-GB");
 
@@ -29,6 +32,8 @@ using (MergedDocument doc = spec.MergeJson(File.ReadAllText(Sample.MailMerge("bo
 {
 	Sample.Warnings(doc);
 	Sample.Report("specification", doc.Save(Sample.Out("bookmarks-cells.pdf"), Sample.Pdf()));
+	string xml = Sample.DocxPart(doc.ToDocx(), "word/document.xml");
+	Sample.Expect(xml.Contains("Final version") && xml.Contains("Specification total: 35 GBP"), "both bookmark values in the document");
 }
 
 return Sample.ExitCode;

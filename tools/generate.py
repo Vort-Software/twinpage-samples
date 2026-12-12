@@ -976,8 +976,8 @@ text_file(M('match-fields.csv'), 'Given name,Family name,Organisation,Town,Zip,S
 BIBNS = 'http://schemas.openxmlformats.org/officeDocument/2006/bibliography'
 
 
-def citation(tags, extra=''):
-    code = ' CITATION %s%s ~l 2057 ' % (tags[0], ''.join(' ~m ' + t_ for t_ in tags[1:]))
+def citation(tags, extra='', lcid=2057):
+    code = ' CITATION %s%s ~l %d ' % (tags[0], ''.join(' ~m ' + t_ for t_ in tags[1:]), lcid)
     if extra:
         code = code.replace(' ~l', ' ' + extra + ' ~l')
     return cc(None, fbegin() + instr(code) + fsep() + r('(citation)', '<w:noProof/>') + fend(), kind='<w:citation/>')
@@ -1001,6 +1001,27 @@ write(M('bibliography.docx'),
                                                 'xmlns:ds="http://schemas.openxmlformats.org/officeDocument/2006/customXml"><ds:schemaRefs><ds:schemaRef ds:uri="%s"/></ds:schemaRefs></ds:datastoreItem>' % BIBNS),
                    'customXml/_rels/item1.xml.rels': ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
                                                       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps" Target="itemProps1.xml"/></Relationships>')})
+# the same review in German and in Russian: citations with \l of the language, the paragraphs in that language - the citations and
+# the bibliography use Word's words, names and dates of the language ("Abgerufen am", "S.", "u. a."; "Получено", "стр.", "и др.")
+for lang, lcid, heading, refs, words in (
+        ('de-DE', 1031, 'Übersicht', 'Literaturverzeichnis',
+         ('Der Ansatz wird in einem Buch beschrieben ', ', die Skalierung in einem Artikel ', 'Siehe auch ', ' und ', '; mit Seitenzahl: ')),
+        ('ru-RU', 1049, 'Обзор', 'Список литературы',
+         ('Подход описан в книге ', ', масштабирование - в статье ', 'См. также ', ' и ', '; с номером страницы: '))):
+    write(M('bibliography-%s.docx' % lang[:2]),
+          H(heading)
+          + p(r(words[0]), citation(['Smi20'], lcid=lcid), r(words[1]), citation(['Doe21'], lcid=lcid), r('.'))
+          + p(r(words[2]), citation(['Bro19'], lcid=lcid), r(words[3]), citation(['Twi26'], lcid=lcid), r(words[4]),
+              citation(['Smi20'], '~p 12', lcid=lcid), r('.'))
+          + BIBP.replace('References', refs),
+          lang=lang,
+          rels_extra=['<Relationship Id="rIdCx" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml" Target="../customXml/item1.xml"/>'],
+          extra_ct=[('customXml/itemProps1.xml', 'application/vnd.openxmlformats-officedocument.customXmlProperties+xml')],
+          extra_files={'customXml/item1.xml': empty_sources,
+                       'customXml/itemProps1.xml': ('<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<ds:datastoreItem ds:itemID="{6E9C1E2A-5C2B-4E5E-9C79-0A1B2C3D4E60}" '
+                                                    'xmlns:ds="http://schemas.openxmlformats.org/officeDocument/2006/customXml"><ds:schemaRefs><ds:schemaRef ds:uri="%s"/></ds:schemaRefs></ds:datastoreItem>' % BIBNS),
+                       'customXml/_rels/item1.xml.rels': ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                                                          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps" Target="itemProps1.xml"/></Relationships>')})
 jdump(M('bibliography-sources.json'), [
     {'Tag': 'Smi20', 'SourceType': 'Book', 'Author': 'Smith, John', 'Title': 'Document Engineering', 'Year': '2020', 'City': 'London', 'Publisher': 'Acme Press'},
     {'Tag': 'Doe21', 'SourceType': 'JournalArticle', 'Author': 'Doe, Jane; Roe, Rick', 'Title': 'Merging at Scale', 'JournalName': 'Journal of Documents',
@@ -1011,15 +1032,20 @@ jdump(M('bibliography-sources.json'), [
      'Month': 'December', 'Day': '1', 'URL': 'https://twinpage.io/mail-merge', 'YearAccessed': '2026', 'MonthAccessed': 'December', 'DayAccessed': '11'}])
 
 # ---------------- data sources: one invoice letter filled from objects, DataTable, JSON, XML, CSV, a Word table ----------------
-write(M('invoice-letter.docx'),
+INVOICE_BODY = (
       H('Invoice reminder')
       + p(r('Customer No. '), mf('CustomerId'))
       + p(r('Dear '), mf('ContactName'), r(','))
       + p(r('our records show an open amount of '), mf('Balance', '~# "#,##0.00"', B), r(' GBP for invoice '), mf('InvoiceNo'),
           r(' of '), mf('InvoiceDate', '~@ "d MMMM yyyy"'), r('.'))
       + p(IF(mf('Balance'), ' > 1000 "Please pay within 7 days." "Please pay at your convenience."'))
-      + p(r('Ship to: '), mf('City')),
-      core=[('title', 'Invoice reminder')])
+      + p(r('Ship to: '), mf('City')))
+write(M('invoice-letter.docx'), INVOICE_BODY, core=[('title', 'Invoice reminder')])
+# the same letter with the filter and sort of Word's recipient list saved in the template (Mailings > Edit Recipient List)
+write(M('invoice-letter-query.docx'), INVOICE_BODY, core=[('title', 'Invoice reminder')],
+      settings_extra=('<w:mailMerge><w:mainDocumentType w:val="formLetters"/><w:linkToQuery/><w:dataType w:val="textFile"/>'
+                      '<w:connectString w:val=""/><w:query w:val="SELECT * FROM `customers.csv` WHERE ((`Balance` &gt; 1000)) ORDER BY `ContactName`"/>'
+                      '</w:mailMerge>'))
 CUSTOMERS = [
     {'CustomerId': 'C-1001', 'ContactName': 'Laura Kent', 'Balance': 1840.50, 'InvoiceNo': 'INV-27001', 'InvoiceDate': '2026-11-02', 'City': 'Elmford'},
     {'CustomerId': 'C-1002', 'ContactName': 'Tom Baker', 'Balance': 320.00, 'InvoiceNo': 'INV-27014', 'InvoiceDate': '2026-11-09', 'City': 'Riverton'},
@@ -1031,6 +1057,40 @@ text_file(M('customers.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<Customer
           '  <Balance>1840.50</Balance>\n  <InvoiceNo>INV-27001</InvoiceNo>\n  <InvoiceDate>2026-11-02</InvoiceDate>\n  <City>Elmford</City>\n</Customer>\n')
 datasource(M('customers-data.docx'), list(CUSTOMERS[0].keys()),
            [[('%.2f' % v) if isinstance(v, float) else str(v) for v in c.values()] for c in CUSTOMERS])
+
+# ---------------- ADDRESSBLOCK and GREETINGLINE: Word's address block and greeting line ----------------
+# The field codes as Word's "Address Block" and "Greeting Line" dialogs write them: the \f format holds the line breaks of the
+# block (w:cr in the code), \d formats the address by the country of each record.
+def cr_field(parts_, result):
+    out = fbegin()
+    for i, x in enumerate(parts_):
+        if i:
+            out += '<w:r><w:cr/></w:r>'
+        out += instr(x)
+    return out + fsep() + r(result) + fend()
+
+
+ADDRESSBLOCK = [' ADDRESSBLOCK ~f "<<_TITLE0_ >><<_FIRST0_>><< _LAST0_>><< _SUFFIX0_>>', '<<_COMPANY_', '>><<_STREET1_', '>><<_STREET2_',
+                '>><<_CITY_>><<, _STATE_>><< _POSTAL_>><<', '_COUNTRY_>>" ~l 2057 ~c 2 ~e "United Kingdom" ~d ']
+GREETINGLINE = [' GREETINGLINE ~f "<<_BEFORE_ Dear >><<_TITLE0_>><< _LAST0_>><<_AFTER_ ,>>" ~l 2057 ~e "Dear Sir or Madam," ']
+write(M('address-letter.docx'),
+      p(r(COMPANY, B)) + p(r(ADDRESS, SMALL), ppr='<w:spacing w:after="480"/>')
+      + p(cr_field(ADDRESSBLOCK, '\u00abAddressBlock\u00bb'), ppr='<w:spacing w:after="0"/>')
+      + p(r('11 December 2026'), ppr='<w:spacing w:before="360" w:after="240"/><w:jc w:val="right"/>')
+      + p(cr_field(GREETINGLINE, '\u00abGreetingLine\u00bb'))
+      + p(r('our new price list for 2027 is enclosed. As a customer since last year you keep your current prices until the end '
+            'of March.'))
+      + p(r('Yours sincerely,')) + p(r('Anna Novak, account manager')))
+# column names as Word knows its address fields ("First Name", "Postal Code"...): no Match Fields needed
+text_file(M('address-list.csv'), 'Title,First Name,Last Name,Company,Address 1,Address 2,City,State,Postal Code,Country\n'
+          'Ms,Laura,Kent,Brightwater Hotels plc,2 Lake Road,,Elmford,,EF3 9QA,United Kingdom\n'
+          'Mr,Daniel,Price,Northwind Traders Inc.,500 Market Street,Suite 210,San Francisco,CA,94105,United States\n'
+          ',Karl,Weber,Weber & Söhne GmbH,Ringstraße 7,,Wien,,1010,Österreich\n'
+          'Dr,,Moreau,Clinique du Parc,12 rue de la Paix,,Paris,,75002,France\n'
+          ',,,Kestrel Clinics Ltd,9 Hill Street,,Lakeside,,LS4 2BB,United Kingdom\n')
+# the same letter for a list whose columns have other names: MergeOptions.FieldMap maps Word's address fields to them
+text_file(M('address-list-crm.csv'), 'Salutation;GivenName;Surname;Account;Street;Town;Zip;CountryName\n'
+          'Mrs;Mei;Chen;Lakeside Dental;4 Quay Street;Dublin;D02 X285;Ireland\n')
 
 # ---------------- letters for a letterhead: room at the top, two pages for a long letter ----------------
 LETTER_TPL = (p(r('Riverton, {{Date:d MMMM yyyy}}'), ppr='<w:jc w:val="right"/>')

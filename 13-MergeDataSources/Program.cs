@@ -6,8 +6,9 @@ using Twinpage;
 
 // Twinpage sample: where the merge data comes from. One template (Data/mail-merge/invoice-letter.docx, Word MERGEFIELDs) filled
 // from every kind of source: .NET objects, dictionaries, DataTable / DataRow / IDataReader, JSON, XML, a CSV file and a Word data
-// document. Template.Load reads the template once; Merge fills it with one record, MergeAll with all of them (Word's
-// "Finish & Merge": one section per record). Every MergedDocument can be saved as PDF, images or DOCX.
+// document (MergeDataSource), and the recipient list narrowed like Word's "Edit Recipient List": filter, sort, range, excluded
+// records, the query saved in the template. Template.Load reads the template once; Merge fills it with one record, MergeAll with
+// all of them (Word's "Finish & Merge": one section per record). Every MergedDocument can be saved as PDF, images or DOCX.
 Sample.Start(args, "Twinpage: mail merge data sources");
 
 // Culture: how text values are parsed as numbers and dates, and the decimal symbol of \# pictures (null: the current culture,
@@ -66,9 +67,39 @@ using (IDataReader reader = table.CreateDataReader())                     // Sql
 using (MergedDocument doc = template.MergeAll(reader))
 	Save(doc, "datareader-all.pdf");
 
-Sample.Title("A Word data document (a table, first row = field names), as Word's mail merge uses");
-using (MergedDocument doc = template.MergeAll(Sample.ReadWordTable(Sample.MailMerge("customers-data.docx"))))
+Sample.Title("A CSV file: MergeDataSource.FromCsv reads it as Word does");
+// delimiter (tab, comma or semicolon), encoding (BOM, UTF-8, else the system code page) and the field names as Word makes them
+// ("First Name" -> First_Name); CsvOptions sets the delimiter, the encoding or a file without a header line
+MergeDataSource csv = MergeDataSource.FromCsv(Sample.MailMerge("customers.csv"));
+Console.WriteLine("  fields: " + string.Join(", ", csv.FieldNames) + "; records: " + csv.Count);
+using (MergedDocument doc = template.MergeAll(csv))
+	Save(doc, "csv-all.pdf");
+MergeDataSource semicolon = MergeDataSource.ParseCsv("CustomerId;ContactName;Balance\nC-2001;Ivy Long;15.5\n", new CsvOptions { Delimiter = ';' });
+Sample.Expect(semicolon.Count == 1 && semicolon.FieldNames.Count == 3, "CSV text with an explicit delimiter");
+
+Sample.Title("A Word data document (a table, first row = field names): MergeDataSource.FromWordTable");
+using (MergedDocument doc = template.MergeAll(MergeDataSource.FromWordTable(Sample.MailMerge("customers-data.docx"))))
 	Save(doc, "word-data-source.pdf");
+
+Sample.Title("The recipient list: filter, sort, range, excluded records (Word's Edit Recipient List)");
+// numbers compare as numbers, dates as dates, text without regard to case - as Word's Filter and Sort
+MergeDataSource large = csv.Filter("Balance", MergeComparison.GreaterThan, 1000).Sort("ContactName");
+Sample.Expect(large.Count == 2, "two customers with more than 1000 open");
+using (MergedDocument doc = template.MergeAll(large))
+	Save(doc, "filtered-sorted.pdf");
+MergeDataSource some = csv.Sort("Balance", descending: true).Range(1, 2).Exclude(2);   // the largest balance only
+Sample.Expect(some.Count == 1, "range 1-2 without record 2");
+using (MergedDocument doc = template.MergeAll(csv.Filter(r => ((string)r["City"]).StartsWith("L"))))   // any condition in code
+	Save(doc, "filter-predicate.pdf");
+// the WHERE and ORDER BY of a Word query, e.g. one taken from another template
+using (MergedDocument doc = template.MergeAll(csv.Query("SELECT * FROM `customers.csv` WHERE ((`City` = 'Riverton') OR (`Balance` >= 4000)) ORDER BY `Balance` DESC")))
+	Save(doc, "query.pdf");
+
+Sample.Title("The filter and sort saved in the template are applied, as Word does when it opens it");
+Template saved = Template.Load(Sample.MailMerge("invoice-letter-query.docx"), options);
+Console.WriteLine("  Template.DataQuery: " + saved.DataQuery);
+using (MergedDocument doc = saved.MergeAll(csv))                        // MergeOptions.ApplyDataQuery = false merges every record
+	Save(doc, "template-query.pdf");
 
 Sample.Title("Warnings: a field the data does not have");
 using (MergedDocument doc = template.Merge(new { CustomerId = "C-1004", ContactName = "Ann Lee" }))

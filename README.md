@@ -6,10 +6,11 @@ Runnable examples for [Twinpage](https://twinpage.io), the .NET library that con
 PDF/A, PDF/UA, PDF/X and images, and fills Word templates with data (mail merge) - managed code, no Office needed, on Windows,
 Linux and macOS.
 
-26 small console programs and one ASP.NET Core service that show the Twinpage API: conversions with every output format and
+27 small console programs and one ASP.NET Core service that show the Twinpage API: conversions with every output format and
 option, documents combined into one PDF, letterheads and stamps as layers, PAdES signatures, and mail merge with every template
-style Word has - merge fields, text markers, content controls, bookmarks, document variables, legacy form fields - with data from
-.NET objects, DataTables, JSON, XML, CSV and Word data documents.
+style Word has - merge fields, address blocks and greeting lines, text markers, content controls, bookmarks, document variables,
+legacy form fields, citations - with data from .NET objects, DataTables, JSON, XML, CSV and Word data documents, filtered and sorted
+like Word's recipient list.
 
 ## Requirements
 
@@ -54,20 +55,21 @@ went as the sample expects. Without a license key the output is the trial output
 
 | Project | What it shows |
 |---|---|
-| `13-MergeDataSources` | One template filled from an anonymous object, a record, a dictionary, JSON (`MergeJson`, `MergeAll`), XML (`MergeXml`), a DataTable, DataRows, an `IDataReader`, a CSV file and a Word data document; warnings, `EmptyValue`, `MergeSources`, DOCX output |
+| `13-MergeDataSources` | One template filled from an anonymous object, a record, a dictionary, JSON (`MergeJson`, `MergeAll`), XML (`MergeXml`), a DataTable, DataRows, an `IDataReader`, a CSV file (`MergeDataSource.FromCsv`, `CsvOptions`) and a Word data document (`FromWordTable`); the recipient list filtered, sorted, cut to a range and without excluded records (`Filter`, `Sort`, `Range`, `Exclude`, `Query`), the filter and sort saved in the template (`Template.DataQuery`); warnings, `EmptyValue`, `MergeSources`, DOCX output |
 | `14-TextMarkers` | Six marker styles at once (`«»`, `[]`, `<<>>`, `{{}}`, `${}`, `%%`), formats after a colon, a marker split by Word into several runs, an unknown marker, `IgnoreCase` |
 | `15-MergeFields` | `MERGEFIELD` with `\* Upper / Caps / Roman / Ordinal`, `\@`, `\#`, `\b`, `\f`, `\* MERGEFORMAT`; a label sheet with `NEXT` and `MERGEREC` |
 | `16-Conditions` | `IF` (comparisons, wildcards, nested fields), `SKIPIF`, `=` formulas, `FILLIN`, `ASK`, `SET` + `REF`, `MERGESEQ`; `{{#if}}` / `{{else}}` / `{{#unless}}` markers; empty address lines |
 | `17-RepeatingRegions` | `TableStart` / `TableEnd` rows, `{{#each}}` paragraphs, lists inside a line and table rows, a repeating section content control; from JSON and from .NET lists; empty lists |
 | `18-ContentControls` | Text, date, drop-down, combo box, check box, rich text and picture controls; matching by tag / title, `KeepControls`, `KeepPlaceholderText`; XML data binding; group controls; building block gallery controls; equation controls |
-| `19-Bookmarks` | Certificates filled through bookmarks only (`MergeSources.Bookmarks`): text bookmarks, an empty bookmark, a bookmark in a cell, bookmarks across table cells |
+| `19-Bookmarks` | Certificates filled through bookmarks only (`MergeSources.Bookmarks`): text bookmarks, an empty bookmark, a bookmark in a cell, bookmarks across table cells and from a cell to the paragraph after the table (the value in the formatting of the row's first cell, as Word) |
 | `20-DocumentVariables` | `DOCVARIABLE` and `DOCPROPERTY` (built-in and custom properties) in the text and the header; the properties as PDF metadata; one section per record |
 | `21-FormFields` | Legacy form fields: text with a length limit and UPPERCASE, a number, a drop-down list, a check box; a value outside the list |
 | `22-ImagesAndBarcodes` | `MergeImage` for a marker, a merge field, a picture control and an empty bookmark; `MERGEBARCODE` / `DISPLAYBARCODE` fields; `MergeBarcode` values (an EPC payment QR code, a Code 128) |
 | `23-Fragments` | `MergeFragment`: a block with a style, a numbered list and a table; an inline fragment; a table into a control inside a line; a merged document as a fragment |
 | `24-MatchFields` | Word's address fields (`\m`) mapped by the Match Fields saved in the template to the columns of a CSV file; `MergeOptions.FieldMap` |
-| `25-Bibliography` | `CITATION` and `BIBLIOGRAPHY` rebuilt from `MergeData.Sources` in APA, Chicago, IEEE, MLA, ISO 690 and ISO 690 numerical style |
+| `25-Bibliography` | `CITATION` and `BIBLIOGRAPHY` rebuilt from `MergeData.Sources` in APA, Chicago, IEEE, MLA, ISO 690 and ISO 690 numerical style; in the language of the document (German, Russian: Word's words, names and dates of the language) |
 | `26-MergeLetterhead` | Merged letters on a PDF letterhead and on a Word letterhead; letterhead on page 1 and a continuation letterhead on the following pages, per letter even in one combined PDF; a DRAFT watermark and a COPY stamp over the merged pages |
+| `28-AddressBlock` | `ADDRESSBLOCK` and `GREETINGLINE` from an address list (CSV): each address in the order of its country (`\d`), no country line for the home country (`\e`), greetings with fallbacks ("Dear Karl Weber," without a title, "Dear Sir or Madam," without a name); `FieldMap` for other column names |
 | `27-MergeBatch` | 200 records: one PDF each in parallel, all in one PDF (`MergeAll`), selected records appended to a `TwinpageDocument`, a PDF/A-3b archive copy with the record attached as JSON, DOCX output |
 
 The web sample: `cd 12-WebApi`, `dotnet run`, then for example
@@ -112,6 +114,7 @@ one.Save("letter.docx");                         // or ToDocx(), SaveDocx(stream
 | Word merge fields (`MERGEFIELD`, `IF`, `NEXT`, `SKIPIF`, `ASK`, `FILLIN`, `TableStart` / `TableEnd`...) | data fields | 15, 16, 17 |
 | Text markers with the delimiters of `MergeOptions.Markers` | data fields | 14, 16, 17 |
 | Content controls (by tag or title) | data fields, `MergeImage`, `MergeFragment`, XML | 18, 22, 23 |
+| `ADDRESSBLOCK` / `GREETINGLINE` | Word's address fields (Title, First Name, Last Name, Company, Address 1, City, Postal Code, Country...) | 28 |
 | Bookmarks named like data fields | data fields | 19 |
 | `DOCVARIABLE` / `DOCPROPERTY` | `MergeData.Variables` / `Properties` | 20 |
 | Legacy form fields | data fields | 21 |

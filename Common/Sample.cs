@@ -147,6 +147,14 @@ static class Sample
 	/// <summary>The PDF contains this text in its raw bytes (a name, a marker such as /EmbeddedFiles).</summary>
 	public static bool PdfContains(string path, string text) => Encoding.Latin1.GetString(File.ReadAllBytes(path)).Contains(text, StringComparison.Ordinal);
 
+	/// <summary>The text of a part of a DOCX (e.g. "word/document.xml") - to check what a merge wrote.</summary>
+	public static string DocxPart(byte[] docx, string part)
+	{
+		using var zip = new ZipArchive(new MemoryStream(docx));
+		using var reader = new StreamReader(zip.GetEntry(part).Open(), Encoding.UTF8);
+		return reader.ReadToEnd();
+	}
+
 	public static int ExitCode
 	{
 		get
