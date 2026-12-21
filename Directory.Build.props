@@ -7,7 +7,7 @@
        The Twinpage package ships for net8.0, net10.0 and netstandard2.0.
 
        Package version: the samples are pinned to the Twinpage version below (nuget.org, or packages/, see nuget.config). To
-       build against another version: dotnet build -p:TwinpageVersion=1.2.1. Pin an exact version in your own project too. -->
+       build against another version: dotnet build -p:TwinpageVersion=1.2.2. Pin an exact version in your own project too. -->
 
   <PropertyGroup>
     <SampleTargetFramework Condition="'$(SampleTargetFramework)' == ''">net10.0</SampleTargetFramework>
@@ -15,7 +15,7 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <TwinpageVersion Condition="'$(TwinpageVersion)' == ''">1.2.1</TwinpageVersion>
+    <TwinpageVersion Condition="'$(TwinpageVersion)' == ''">1.2.2</TwinpageVersion>
     <!-- let a net8.0 build run on a newer runtime when 8.0 is not installed -->
     <RollForward>Major</RollForward>
     <NoWarn>$(NoWarn);NU1603</NoWarn>
